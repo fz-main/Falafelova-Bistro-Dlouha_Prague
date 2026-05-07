@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Falafelova Bistro Dlouhá | Praha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,300;1,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sage: #7a9e7e;
+    --deep-green: #2d5a3d;
+    --warm-cream: #f5ede0;
+    --sand: #d4b896;
+    --terracotta: #c4703f;
+    --charcoal: #1a1a18;
+    --gold: #c9a227;
+    --mint: #a8d5a2;
+    --bg: #0e1a10;
+    --card-bg: #13221a;
+    --text-light: #e8dfd0;
+    --text-muted: #8fa89a;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-light);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--terracotta);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    width: 40px; height: 40px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.15s ease-out;
+    opacity: 0.6;
+  }
+  body:hover .cursor { opacity: 1; }
+
+  /* LOADER */
+  #loader {
+    position: fixed; inset: 0; z-index: 10000;
+    background: var(--bg);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 2rem;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; }
+
+  .loader-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    color: var(--warm-cream);
+    opacity: 0;
+    animation: fadeSlideUp 1s ease 0.3s forwards;
+    text-align: center;
+    line-height: 1.1;
+  }
+  .loader-logo span { color: var(--terracotta); }
+
+  .loader-bar-wrap {
+    width: 200px; height: 2px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+    overflow: hidden;
+    opacity: 0;
+    animation: fadeIn 0.5s ease 0.8s forwards;
+  }
+  .loader-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--terracotta), var(--gold));
+    animation: loadBar 2s ease 1s forwards;
+    width: 0;
+  }
+  .loader-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    opacity: 0;
+    animation: fadeIn 0.5s ease 1.5s forwards;
+    letter-spacing: 0.15em;
+  }
+
+  @keyframes loadBar { to { width: 100%; } }
+  @keyframes fadeIn { to { opacity: 1; } }
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* LANGUAGE SWITCHER */
+  .lang-bar {
+    position: fixed; top: 0; left: 0; right: 0;
+    display: flex; justify-content: flex-end; align-items: center;
+    padding: 0.7rem 2rem;
+    z-index: 1000;
+    background: linear-gradient(to bottom, rgba(14,26,16,0.95) 60%, transparent);
+    gap: 0.3rem;
+  }
+  .lang-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    padding: 0.4rem 0.7rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .lang-btn.active, .lang-btn:hover {
+    color: var(--warm-cream);
+    background: rgba(201,162,39,0.15);
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 3rem;
+    z-index: 999;
+    transition: background 0.4s, padding 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(14,26,16,0.97);
+    backdrop-filter: blur(20px);
+    padding: 0.8rem 3rem;
+    box-shadow: 0 1px 0 rgba(201,162,39,0.15);
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--warm-cream);
+    text-decoration: none;
+    letter-spacing: 0.02em;
+  }
+  .nav-logo em { color: var(--terracotta); font-style: normal; }
+  .nav-links {
+    display: flex; gap: 2.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.25s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0; right: 0; height: 1px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+    transform-origin: left;
+  }
+  .nav-links a:hover { color: var(--warm-cream); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+  .nav-order-btn {
+    background: var(--terracotta);
+    color: white !important;
+    padding: 0.55rem 1.3rem !important;
+    border-radius: 30px;
+    font-weight: 600 !important;
+    transition: background 0.25s, transform 0.2s !important;
+  }
+  .nav-order-btn::after { display: none !important; }
+  .nav-order-btn:hover { background: #d4803d !important; transform: translateY(-1px); }
+
+  .hamburger {
+    display: none;
+    flex-direction: column; gap: 5px;
+    background: none; border: none; cursor: pointer;
+    padding: 5px;
+  }
+  .hamburger span {
+    display: block; width: 24px; height: 2px;
+    background: var(--warm-cream);
+    transition: all 0.3s;
+  }
+
+  /* MOBILE MENU */
+  .mobile-menu {
+    position: fixed; inset: 0; z-index: 998;
+    background: rgba(14,26,16,0.98);
+    backdrop-filter: blur(20px);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 2rem;
+    transform: translateX(100%);
+    transition: transform 0.4s cubic-bezier(0.77, 0, 0.175, 1);
+  }
+  .mobile-menu.open { transform: translateX(0); }
+  .mobile-menu a {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--warm-cream);
+    text-decoration: none;
+    opacity: 0;
+    transition: opacity 0.3s, color 0.2s;
+  }
+  .mobile-menu.open a {
+    opacity: 1;
+    transition-delay: var(--d, 0s);
+  }
+  .mobile-menu a:hover { color: var(--terracotta); }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+    padding: 8rem 2rem 4rem;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(122,158,126,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 30%, rgba(196,112,63,0.1) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 80%, rgba(201,162,39,0.06) 0%, transparent 40%),
+      linear-gradient(135deg, #0e1a10 0%, #0a120b 50%, #111a0e 100%);
+  }
+  .hero-pattern {
+    position: absolute; inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(122,158,126,0.04) 60px, rgba(122,158,126,0.04) 61px),
+      repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(122,158,126,0.04) 60px, rgba(122,158,126,0.04) 61px);
+    animation: patternDrift 30s linear infinite;
+  }
+  @keyframes patternDrift { to { background-position: 60px 60px; } }
+
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    animation: orbFloat 8s ease-in-out infinite;
+  }
+  .hero-orb-1 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(196,112,63,0.18), transparent 70%);
+    top: 10%; left: -5%;
+    animation-delay: 0s;
+  }
+  .hero-orb-2 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(122,158,126,0.12), transparent 70%);
+    bottom: -10%; right: -5%;
+    animation-delay: -3s;
+  }
+  .hero-orb-3 {
+    width: 250px; height: 250px;
+    background: radial-gradient(circle, rgba(201,162,39,0.1), transparent 70%);
+    top: 40%; right: 20%;
+    animation-delay: -5s;
+  }
+  @keyframes orbFloat {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-30px) scale(1.05); }
+  }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    text-align: center; max-width: 900px;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(201,162,39,0.1);
+    border: 1px solid rgba(201,162,39,0.25);
+    padding: 0.4rem 1.1rem;
+    border-radius: 30px;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeSlideUp 0.8s ease 3s forwards;
+  }
+  .hero-badge::before {
+    content: '✦';
+    animation: spin 4s linear infinite;
+    display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 10vw, 8rem);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeSlideUp 1s ease 3.2s forwards;
+  }
+  .hero-title .line1 { display: block; color: var(--warm-cream); }
+  .hero-title .line2 {
+    display: block;
+    background: linear-gradient(135deg, var(--terracotta), var(--gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-style: italic;
+  }
+  .hero-title .line3 { display: block; color: var(--sage); font-size: 55%; letter-spacing: 0.2em; font-style: normal; font-weight: 400; margin-top: 0.5rem; }
+
+  .hero-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.1rem, 3vw, 1.5rem);
+    font-style: italic;
+    color: var(--text-muted);
+    margin-bottom: 3rem;
+    opacity: 0;
+    animation: fadeSlideUp 0.8s ease 3.6s forwards;
+    line-height: 1.6;
+  }
+
+  .hero-ctas {
+    display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeSlideUp 0.8s ease 3.9s forwards;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--terracotta), #d4803d);
+    color: white;
+    padding: 0.9rem 2.2rem;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: transform 0.3s, box-shadow 0.3s;
+    box-shadow: 0 4px 30px rgba(196,112,63,0.35);
+  }
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 40px rgba(196,112,63,0.5);
+  }
+  .btn-outline {
+    border: 1.5px solid rgba(122,158,126,0.4);
+    color: var(--sage);
+    padding: 0.9rem 2.2rem;
+    border-radius: 50px;
+    font-weight: 500;
+    font-size: 0.9rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.3s;
+    background: transparent;
+  }
+  .btn-outline:hover {
+    background: rgba(122,158,126,0.1);
+    border-color: var(--sage);
+    transform: translateY(-2px);
+  }
+
+  .hero-scroll {
+    position: absolute; bottom: 3rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeIn 1s ease 4.5s forwards;
+    z-index: 2;
+  }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.1); }
+  }
+
+  /* FLOATING SHAPES */
+  .float-shapes { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+  .fshape {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(201,162,39,0.1);
+    animation: floatAround 20s linear infinite;
+  }
+  .fshape:nth-child(1) { width: 80px; height: 80px; top: 20%; left: 10%; animation-delay: 0s; }
+  .fshape:nth-child(2) { width: 40px; height: 40px; top: 60%; left: 85%; animation-delay: -7s; border-color: rgba(196,112,63,0.15); }
+  .fshape:nth-child(3) { width: 120px; height: 120px; top: 80%; left: 15%; animation-delay: -14s; border-color: rgba(122,158,126,0.1); }
+  @keyframes floatAround {
+    0% { transform: translate(0, 0) rotate(0deg); opacity: 0.5; }
+    33% { transform: translate(20px, -15px) rotate(120deg); opacity: 1; }
+    66% { transform: translate(-10px, 20px) rotate(240deg); opacity: 0.7; }
+    100% { transform: translate(0, 0) rotate(360deg); opacity: 0.5; }
+  }
+
+  /* STATS TICKER */
+  .stats-bar {
+    background: rgba(19,34,26,0.8);
+    border-top: 1px solid rgba(201,162,39,0.1);
+    border-bottom: 1px solid rgba(201,162,39,0.1);
+    padding: 1rem 0;
+    overflow: hidden;
+  }
+  .stats-track {
+    display: flex; gap: 5rem; width: max-content;
+    animation: ticker 20s linear infinite;
+  }
+  .stats-track:hover { animation-play-state: paused; }
+  .stat-item { display: flex; align-items: center; gap: 1rem; white-space: nowrap; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gold), var(--terracotta));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .stat-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; }
+  .stat-sep { color: var(--sage); opacity: 0.4; font-size: 1.5rem; }
+  @keyframes ticker { to { transform: translateX(-50%); } }
+
+  /* SECTION BASE */
+  section { padding: 7rem 2rem; position: relative; }
+  .container { max-width: 1200px; margin: 0 auto; }
+
+  .section-label {
+    display: inline-flex; align-items: center; gap: 0.8rem;
+    font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1rem;
+  }
+  .section-label::before, .section-label::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(to right, transparent, rgba(201,162,39,0.4));
+  }
+  .section-label::before { background: linear-gradient(to left, transparent, rgba(201,162,39,0.4)); }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    color: var(--warm-cream);
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+  .section-title em {
+    font-style: italic;
+    color: var(--terracotta);
+  }
+  .section-sub {
+    font-size: 1rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    max-width: 560px;
+  }
+
+  /* ADVANTAGES */
+  #advantages { background: linear-gradient(180deg, var(--bg) 0%, #0c1a0e 100%); }
+  .advantages-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 4rem;
+  }
+  .adv-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(122,158,126,0.12);
+    border-radius: 20px;
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s, border-color 0.4s;
+    opacity: 0;
+    transform: translateY(40px);
+    transition-property: opacity, transform, box-shadow, border-color;
+  }
+  .adv-card.visible { opacity: 1; transform: translateY(0); }
+  .adv-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(122,158,126,0.07), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .adv-card:hover::before { opacity: 1; }
+  .adv-card:hover {
+    transform: translateY(-8px) scale(1.01) !important;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    border-color: rgba(122,158,126,0.3);
+  }
+  .adv-icon {
+    width: 56px; height: 56px;
+    background: linear-gradient(135deg, rgba(196,112,63,0.15), rgba(201,162,39,0.1));
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(196,112,63,0.2);
+    transition: transform 0.3s;
+  }
+  .adv-card:hover .adv-icon { transform: scale(1.1) rotate(-3deg); }
+  .adv-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    color: var(--warm-cream);
+    margin-bottom: 0.7rem;
+    font-weight: 700;
+  }
+  .adv-desc { font-size: 0.88rem; color: var(--text-muted); line-height: 1.7; }
+  .adv-tag {
+    display: inline-block;
+    margin-top: 1.2rem;
+    padding: 0.25rem 0.8rem;
+    background: rgba(201,162,39,0.08);
+    border: 1px solid rgba(201,162,39,0.2);
+    border-radius: 20px;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  /* MENU */
+  #menu {
+    background:
+      radial-gradient(ellipse at 70% 0%, rgba(196,112,63,0.06), transparent 50%),
+      linear-gradient(180deg, #0c1a0e 0%, var(--bg) 100%);
+  }
+  .menu-filter {
+    display: flex; gap: 0.7rem; flex-wrap: wrap;
+    margin: 3rem 0 2.5rem;
+  }
+  .filter-btn {
+    background: rgba(19,34,26,0.8);
+    border: 1px solid rgba(122,158,126,0.15);
+    color: var(--text-muted);
+    padding: 0.5rem 1.3rem;
+    border-radius: 30px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: linear-gradient(135deg, rgba(196,112,63,0.2), rgba(201,162,39,0.1));
+    border-color: var(--terracotta);
+    color: var(--warm-cream);
+  }
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+  .menu-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(122,158,126,0.1);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    opacity: 0;
+    transform: translateY(30px) scale(0.97);
+    cursor: default;
+  }
+  .menu-card.visible { opacity: 1; transform: translateY(0) scale(1); }
+  .menu-card:hover {
+    border-color: rgba(196,112,63,0.3);
+    transform: translateY(-6px) scale(1.01) !important;
+    box-shadow: 0 16px 50px rgba(0,0,0,0.4);
+  }
+  .menu-card-header {
+    padding: 2rem 2rem 0;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+  }
+  .menu-emoji { font-size: 2.5rem; line-height: 1; }
+  .menu-badges { display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-end; }
+  .badge {
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em;
+    padding: 0.2rem 0.6rem; border-radius: 8px;
+    text-transform: uppercase;
+  }
+  .badge-vegan { background: rgba(168,213,162,0.15); color: var(--mint); border: 1px solid rgba(168,213,162,0.25); }
+  .badge-veg { background: rgba(122,158,126,0.15); color: var(--sage); border: 1px solid rgba(122,158,126,0.25); }
+  .badge-gf { background: rgba(201,162,39,0.12); color: var(--gold); border: 1px solid rgba(201,162,39,0.2); }
+  .badge-meat { background: rgba(196,112,63,0.15); color: var(--terracotta); border: 1px solid rgba(196,112,63,0.25); }
+  .menu-card-body { padding: 1.2rem 2rem 2rem; }
+  .menu-card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    color: var(--warm-cream);
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .menu-card-desc { font-size: 0.83rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.2rem; }
+  .menu-card-footer { display: flex; align-items: center; justify-content: space-between; }
+  .menu-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--gold), var(--terracotta));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .menu-info { font-size: 0.75rem; color: var(--text-muted); opacity: 0.6; }
+
+  .menu-divider {
+    width: 100%; height: 1px;
+    background: linear-gradient(to right, transparent, rgba(122,158,126,0.2), transparent);
+    margin: 3rem 0 2rem;
+  }
+  .menu-drinks-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--warm-cream);
+    margin-bottom: 1.5rem;
+    font-style: italic;
+  }
+  .drink-items { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+  .drink-chip {
+    background: rgba(19,34,26,0.8);
+    border: 1px solid rgba(122,158,126,0.15);
+    padding: 0.5rem 1.1rem;
+    border-radius: 30px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    transition: all 0.25s;
+  }
+  .drink-chip:hover {
+    background: rgba(122,158,126,0.1);
+    border-color: var(--sage);
+    color: var(--warm-cream);
+    transform: translateY(-2px);
+  }
+
+  /* ABOUT / STORY */
+  #about {
+    background:
+      radial-gradient(ellipse at 30% 50%, rgba(122,158,126,0.05), transparent 60%),
+      linear-gradient(180deg, var(--bg) 0%, #0c1a0e 100%);
+  }
+  .about-layout {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 5rem; align-items: center; margin-top: 4rem;
+  }
+  @media (max-width: 900px) { .about-layout { grid-template-columns: 1fr; gap: 3rem; } }
+
+  .about-visual {
+    position: relative; height: 500px;
+    border-radius: 24px; overflow: visible;
+  }
+  .about-card-main {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--card-bg), rgba(19,34,26,0.5));
+    border: 1px solid rgba(122,158,126,0.15);
+    border-radius: 24px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 8rem;
+    overflow: hidden;
+  }
+  .about-card-main::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 40% 40%, rgba(196,112,63,0.12), transparent 60%);
+  }
+  .about-floating-card {
+    position: absolute;
+    background: rgba(19,34,26,0.95);
+    border: 1px solid rgba(201,162,39,0.25);
+    border-radius: 16px;
+    padding: 1.2rem 1.5rem;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  }
+  .about-card-rating {
+    bottom: -20px; left: -20px;
+    display: flex; align-items: center; gap: 0.8rem;
+  }
+  .rating-stars { color: var(--gold); font-size: 0.9rem; }
+  .rating-val { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 900; color: var(--warm-cream); }
+  .rating-label { font-size: 0.7rem; color: var(--text-muted); }
+  .about-card-vegan {
+    top: -20px; right: -20px;
+    text-align: center;
+  }
+    .vegan-icon { font-size: 2rem; display: block; margin-bottom: 0.3rem; }
+  .vegan-label { font-size: 0.75rem; color: var(--mint); letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; }
+
+  .about-text h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    font-style: italic;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.1em;
+  }
+  .about-text p { color: var(--text-muted); line-height: 1.8; margin-bottom: 1.2rem; font-size: 0.95rem; }
+  .about-features { display: flex; flex-direction: column; gap: 1rem; margin-top: 2rem; }
+  .about-feat {
+    display: flex; align-items: center; gap: 1rem;
+    background: rgba(19,34,26,0.5);
+    border: 1px solid rgba(122,158,126,0.1);
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    transition: all 0.3s;
+  }
+  .about-feat:hover {
+    background: rgba(122,158,126,0.07);
+    border-color: rgba(122,158,126,0.25);
+    transform: translateX(5px);
+  }
+  .feat-icon { font-size: 1.3rem; }
+  .feat-text { font-size: 0.87rem; color: var(--text-light); }
+
+  /* HOURS & CONTACT */
+  #contact {
+    background: linear-gradient(180deg, #0c1a0e 0%, var(--bg) 100%);
+  }
+  .contact-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 2rem; margin-top: 4rem;
+  }
+  @media (max-width: 768px) { .contact-grid { grid-template-columns: 1fr; } }
+
+  .contact-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(122,158,126,0.12);
+    border-radius: 20px;
+    padding: 2.5rem;
+  }
+  .contact-card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--warm-cream);
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 0.7rem;
+  }
+  .hours-list { display: flex; flex-direction: column; gap: 0.7rem; }
+  .hours-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(122,158,126,0.07);
+    font-size: 0.88rem;
+  }
+  .hours-day { color: var(--text-muted); }
+  .hours-time { color: var(--warm-cream); font-weight: 500; }
+  .hours-special { color: var(--gold); font-weight: 600; }
+  .contact-info { display: flex; flex-direction: column; gap: 1.2rem; }
+  .contact-item {
+    display: flex; align-items: flex-start; gap: 1rem;
+    font-size: 0.9rem;
+  }
+  .c-icon {
+    width: 36px; height: 36px; flex-shrink: 0;
+    background: rgba(201,162,39,0.1);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem;
+  }
+  .c-text { color: var(--text-muted); line-height: 1.5; }
+  .c-text a { color: var(--sage); text-decoration: none; }
+  .c-text a:hover { color: var(--mint); }
+
+  /* REVIEWS */
+  #reviews {
+    background: linear-gradient(180deg, var(--bg) 0%, #0a120b 100%);
+    overflow: hidden;
+  }
+  .reviews-track {
+    display: flex; gap: 1.5rem;
+    width: max-content;
+    margin-top: 3rem;
+    animation: reviewScroll 40s linear infinite;
+  }
+  .reviews-track:hover { animation-play-state: paused; }
+  @keyframes reviewScroll { to { transform: translateX(-50%); } }
+  .review-card {
+    width: 320px; flex-shrink: 0;
+    background: var(--card-bg);
+    border: 1px solid rgba(122,158,126,0.12);
+    border-radius: 20px;
+    padding: 1.8rem;
+    position: relative;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .review-card:hover { transform: translateY(-5px); border-color: rgba(201,162,39,0.25); }
+  .review-stars { color: var(--gold); font-size: 0.9rem; margin-bottom: 1rem; letter-spacing: 0.1em; }
+  .review-text { font-size: 0.87rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 1.2rem; font-style: italic; }
+  .review-author { font-size: 0.8rem; color: var(--sage); font-weight: 600; }
+  .review-quote {
+    position: absolute; top: 1.5rem; right: 1.5rem;
+    font-size: 3rem; color: rgba(196,112,63,0.1);
+    font-family: 'Playfair Display', serif; line-height: 1;
+  }
+
+  /* MAP */
+  #map-section { padding: 0; }
+  .map-wrapper {
+    position: relative;
+    border-top: 1px solid rgba(122,158,126,0.1);
+  }
+  .map-overlay-top {
+    position: absolute; top: 0; left: 0; right: 0; height: 80px;
+    background: linear-gradient(to bottom, var(--bg), transparent);
+    z-index: 5; pointer-events: none;
+  }
+  .map-info-box {
+    position: absolute; top: 2rem; left: 50%; transform: translateX(-50%);
+    background: rgba(14,26,16,0.95);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(201,162,39,0.25);
+    border-radius: 16px;
+    padding: 1rem 2rem;
+    z-index: 10;
+    display: flex; align-items: center; gap: 1rem;
+    white-space: nowrap;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+  }
+  .map-pin { font-size: 1.3rem; animation: mapBounce 1.5s ease-in-out infinite; }
+  @keyframes mapBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+  .map-addr { font-size: 0.9rem; color: var(--warm-cream); font-weight: 500; }
+  .map-addr span { display: block; font-size: 0.75rem; color: var(--text-muted); font-weight: 400; }
+  iframe#gmap {
+    width: 100%; height: 480px;
+    border: none; display: block;
+    filter: invert(90%) hue-rotate(170deg) saturate(0.7) brightness(0.85);
+  }
+
+  /* FOOTER */
+  footer {
+    background: #070e09;
+    border-top: 1px solid rgba(122,158,126,0.1);
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    color: var(--warm-cream);
+    margin-bottom: 0.5rem;
+  }
+  .footer-logo em { color: var(--terracotta); font-style: normal; }
+  .footer-tagline { font-size: 0.8rem; color: var(--text-muted); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 2rem; }
+  .footer-links { display: flex; gap: 2rem; justify-content: center; margin-bottom: 2rem; flex-wrap: wrap; }
+  .footer-links a { color: var(--text-muted); text-decoration: none; font-size: 0.82rem; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--sage); }
+  .footer-copy { font-size: 0.75rem; color: rgba(143,168,154,0.4); }
+
+  /* SCROLL REVEAL */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+
+  /* ANIMATED GRADIENT TEXT */
+  .grad-text {
+    background: linear-gradient(135deg, var(--terracotta), var(--gold), var(--sage), var(--terracotta));
+    background-size: 300% 300%;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradAnim 5s ease infinite;
+  }
+  @keyframes gradAnim {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  /* RESPONSIVE NAV */
+  @media (max-width: 900px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    nav { padding: 1rem 1.5rem; }
+    nav.scrolled { padding: 0.8rem 1.5rem; }
+    .lang-bar { padding: 0.5rem 1rem; }
+    section { padding: 5rem 1.2rem; }
+    .hero-ctas { flex-direction: column; align-items: center; }
+    .btn-primary, .btn-outline { width: 100%; max-width: 280px; text-align: center; display: block; }
+    .menu-grid { grid-template-columns: 1fr; }
+    .advantages-grid { grid-template-columns: 1fr; }
+    .map-info-box { left: 1rem; right: 1rem; transform: none; flex-direction: column; text-align: center; gap: 0.5rem; }
+  }
+
+  @media (max-width: 480px) {
+    .hero-title { font-size: clamp(2.8rem, 14vw, 5rem); }
+    .section-title { font-size: 2rem; }
+    .about-visual { height: 300px; }
+    .about-card-main { font-size: 5rem; }
+    iframe#gmap { height: 350px; }
+    body { cursor: auto; }
+    .cursor, .cursor-ring { display: none; }
+  }
+
+  /* HIDDEN DATA STATE */
+  [data-lang] { display: none; }
+  [data-lang].active { display: block; }
+  .inline-lang { display: none; }
+  .inline-lang.active { display: inline; }
+</style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">
+    Falafelova<br><span>Bistro Dlouhá</span>
+  </div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  <div class="loader-tagline">Praha • Hradební 727/1</div>
+</div>
+
+<!-- LANGUAGE BAR -->
+<div class="lang-bar">
+  <button class="lang-btn active" onclick="setLang('cs')">CZ</button>
+  <button class="lang-btn" onclick="setLang('en')">EN</button>
+  <button class="lang-btn" onclick="setLang('de')">DE</button>
+  <button class="lang-btn" onclick="setLang('ru')">RU</button>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#hero" class="nav-logo">Falafelova<em> ✦</em></a>
+  <ul class="nav-links">
+    <li><a href="#advantages" data-t="nav_adv">Výhody</a></li>
+    <li><a href="#menu" data-t="nav_menu">Menu</a></li>
+    <li><a href="#about" data-t="nav_about">O nás</a></li>
+    <li><a href="#contact" data-t="nav_contact">Kontakt</a></li>
+    <li><a href="https://wolt.com/en/cze/prague/restaurant/falafelova-hradebni" target="_blank" class="nav-order-btn" data-t="nav_order">Objednat</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#advantages" onclick="closeMenu()" style="--d:0.1s" data-t="nav_adv">Výhody</a>
+  <a href="#menu" onclick="closeMenu()" style="--d:0.15s" data-t="nav_menu">Menu</a>
+  <a href="#about" onclick="closeMenu()" style="--d:0.2s" data-t="nav_about">O nás</a>
+  <a href="#contact" onclick="closeMenu()" style="--d:0.25s" data-t="nav_contact">Kontakt</a>
+  <a href="https://wolt.com/en/cze/prague/restaurant/falafelova-hradebni" target="_blank" style="--d:0.3s;color:var(--terracotta)" data-t="nav_order">Objednat ↗</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-pattern"></div>
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+  <div class="hero-orb hero-orb-3"></div>
+  <div class="float-shapes">
+    <div class="fshape"></div>
+    <div class="fshape"></div>
+    <div class="fshape"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge" data-t="hero_badge">100% Vegan · Středomořská kuchyně</div>
+    <h1 class="hero-title">
+      <span class="line1" data-t="hero_line1">Nejlepší</span>
+      <span class="line2" data-t="hero_line2">Falafel</span>
+      <span class="line3" data-t="hero_line3">v Praze · Hradební 727/1</span>
+    </h1>
+    <p class="hero-desc" data-t="hero_desc">Autentická středomořská kuchyně z čerstvých surovin.<br>Každé sousto — malá cesta na Blízký východ.</p>
+    <div class="hero-ctas">
+      <a href="#menu" class="btn-primary" data-t="hero_cta1">Prohlédnout menu</a>
+      <a href="https://wolt.com/en/cze/prague/restaurant/falafelova-hradebni" target="_blank" class="btn-outline" data-t="hero_cta2">Objednat na Wolt ↗</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span data-t="scroll">Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- STATS TICKER -->
+<div class="stats-bar">
+  <div class="stats-track" id="statsTrack">
+    <div class="stat-item"><span class="stat-num">4.9</span><span class="stat-label" data-t="stat1">Hodnocení Google</span></div>
+    <div class="stat-sep">·</div>
+    <div class="stat-item"><span class="stat-num">488+</span><span class="stat-label" data-t="stat2">Recenzí</span></div>
+    <div class="stat-sep">·</div>
+    <div class="stat-item"><span class="stat-num">100%</span><span class="stat-label" data-t="stat3">Vegan & Čerstvé</span></div>
+    <div class="stat-sep">·</div>
+    <div class="stat-item"><span class="stat-num">Staré&nbsp;Město</span><span class="stat-label" data-t="stat4">Praha 1</span></div>
+    <div class="stat-sep">·</div>
+    <div class="stat-item"><span class="stat-num">100-200</span><span class="stat-label" data-t="stat5">CZK na osobu</span></div>
+    <div class="stat-sep">·</div>
+    <!-- duplicate for loop -->
+    <div class="stat-item"><span class="stat-num">4.9</span><span class="stat-label" data-t="stat1">Hodnocení Google</span></div>
+    <div class="stat-sep">·</div>
+    <div class="stat-item"><span class="stat-num">488+</span><span class="stat-label" data-t="stat2">Recenzí</span></div>
+    <div class="stat-sep">·</div>
+    <div class="stat-item"><span class="stat-num">100%</span><span class="stat-label" data-t="stat3">Vegan & Čerstvé</span></div>
+    <div class="stat-sep">·</div>
+    <div class="stat-item"><span class="stat-num">Staré&nbsp;Město</span><span class="stat-label" data-t="stat4">Praha 1</span></div>
+    <div class="stat-sep">·</div>
+    <div class="stat-item"><span class="stat-num">100-200</span><span class="stat-label" data-t="stat5">CZK na osobu</span></div>
+    <div class="stat-sep">·</div>
+  </div>
+</div>
+
+<!-- ADVANTAGES -->
+<section id="advantages">
+  <div class="container">
+    <div class="section-label" data-t="adv_label">Výhody</div>
+    <h2 class="section-title reveal" data-t="adv_title">Proč si <em>vybrat nás?</em></h2>
+    <p class="section-sub reveal" data-t="adv_sub">Každý den vaříme s vášní, poctivostí a láskou k autentickým chutím Blízkého východu.</p>
+    <div class="advantages-grid">
+      <div class="adv-card" style="transition-delay:0.1s">
+        <div class="adv-icon">🌿</div>
+        <div class="adv-title" data-t="adv1_title">100% Vegan</div>
+        <div class="adv-desc" data-t="adv1_desc">Žádné maso, žádné mléčné výrobky — jen čisté, rostlinné ingredience té nejvyšší kvality. Bez kompromisů.</div>
+        <div class="adv-tag" data-t="adv1_tag">Plant-based</div>
+      </div>
+      <div class="adv-card" style="transition-delay:0.2s">
+        <div class="adv-icon">⚡</div>
+        <div class="adv-title" data-t="adv2_title">Čerstvě připravené</div>
+        <div class="adv-desc" data-t="adv2_desc">Falafel, hummus, baba ganoosh — vše připravujeme na místě, denně. Nikdy zmrazeno, nikdy z konzervy.</div>
+        <div class="adv-tag" data-t="adv2_tag">Fresh daily</div>
+      </div>
+      <div class="adv-card" style="transition-delay:0.3s">
+        <div class="adv-icon">💰</div>
+        <div class="adv-title" data-t="adv3_title">Skvělá cena</div>
+        <div class="adv-desc" data-t="adv3_desc">Výjimečná kuchyně nemusí být drahá. Plnohodnotné jídlo za 100–200 Kč — bez kompromisu na kvalitě.</div>
+        <div class="adv-tag" data-t="adv3_tag">100–200 CZK</div>
+      </div>
+      <div class="adv-card" style="transition-delay:0.4s">
+        <div class="adv-icon">📍</div>
+        <div class="adv-title" data-t="adv4_title">Ideální poloha</div>
+        <div class="adv-desc" data-t="adv4_desc">Kousek od Starého Města, zastávka tramvaje Dlouhá. Snadno dostupné, ale stranou turistického ruchu.</div>
+        <div class="adv-tag" data-t="adv4_tag">Staré Město</div>
+      </div>
+      <div class="adv-card" style="transition-delay:0.5s">
+        <div class="adv-icon">🌟</div>
+        <div class="adv-title" data-t="adv5_title">Autentické recepty</div>
+        <div class="adv-desc" data-t="adv5_desc">Tajná rodinná receptura falafelů. Unikátní omáčky a kombinace chutí, které jinde nenajdete.</div>
+        <div class="adv-tag" data-t="adv5_tag">Secret recipe</div>
+      </div>
+      <div class="adv-card" style="transition-delay:0.6s">
+        <div class="adv-icon">🚴</div>
+        <div class="adv-title" data-t="adv6_title">Rozvoz & Takeaway</div>
+        <div class="adv-desc" data-t="adv6_desc">Dostupné přes Wolt. Nebo si jednoduše vyzvedněte jídlo s sebou — rychle, přátelsky, bez čekání.</div>
+        <div class="adv-tag" data-t="adv6_tag">Wolt delivery</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="container">
+    <div class="section-label" data-t="menu_label">Jídelní lístek</div>
+    <h2 class="section-title reveal" data-t="menu_title">Náš <em>Asortiment</em></h2>
+    <p class="section-sub reveal" data-t="menu_sub">Autentické středomořské chutě — platter, pita, hummus, gyros a mnoho dalšího.</p>
+
+    <div class="menu-filter">
+      <button class="filter-btn active" onclick="filterMenu('all')" data-t="filter_all">Vše</button>
+      <button class="filter-btn" onclick="filterMenu('vegan')" data-t="filter_vegan">🌱 Vegan</button>
+      <button class="filter-btn" onclick="filterMenu('meat')" data-t="filter_meat">🥙 Gyros / Maso</button>
+      <button class="filter-btn" onclick="filterMenu('gf')" data-t="filter_gf">GF Bez lepku</button>
+    </div>
+
+    <div class="menu-grid" id="menuGrid">
+
+      <div class="menu-card" data-cat="vegan">
+        <div class="menu-card-header">
+          <span class="menu-emoji">🧆</span>
+          <div class="menu-badges">
+            <span class="badge badge-vegan">🌱 Vegan</span>
+            <span class="badge badge-gf">GF</span>
+          </div>
+        </div>
+        <div class="menu-card-body">
+          <div class="menu-card-name" data-t="dish1_name">Falafel Platter (5 ks)</div>
+          <div class="menu-card-desc" data-t="dish1_desc">5 ks falafel, čerstvý pita chléb, hummus, baba ganoosh, salát, omáčka tahini. (Hranolky nejsou součástí.)</div>
+          <div class="menu-card-footer">
+            <span class="menu-price">od 160 Kč</span>
+            <span class="menu-info" data-t="label_vegan_gf">Vegan · GF</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-cat="vegan">
+        <div class="menu-card-header">
+          <span class="menu-emoji">🫓</span>
+          <div class="menu-badges">
+            <span class="badge badge-vegan">🌱 Vegan</span>
+          </div>
+        </div>
+        <div class="menu-card-body">
+          <div class="menu-card-name" data-t="dish2_name">Falafel v Pitě</div>
+          <div class="menu-card-desc" data-t="dish2_desc">Čerstvá pita s falafel, salátem z okurky a rajčat, tahini omáčkou. Rychlé, syté a lahodné.</div>
+          <div class="menu-card-footer">
+            <span class="menu-price">od 120 Kč</span>
+            <span class="menu-info" data-t="label_vegan">Vegan</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-cat="meat">
+        <div class="menu-card-header">
+          <span class="menu-emoji">🌯</span>
+          <div class="menu-badges">
+            <span class="badge badge-meat">🍗 Maso</span>
+          </div>
+        </div>
+        <div class="menu-card-body">
+          <div class="menu-card-name" data-t="dish3_name">Gyros Platter</div>
+          <div class="menu-card-desc" data-t="dish3_desc">Kuřecí gyros, hummus, baba ganoosh, salát, volitelná omáčka, pita. (Hranolky nejsou součástí.)</div>
+          <div class="menu-card-footer">
+            <span class="menu-price">od 180 Kč</span>
+            <span class="menu-info" data-t="label_chicken">Kuřecí</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-cat="vegan">
+        <div class="menu-card-header">
+          <span class="menu-emoji">🥗</span>
+          <div class="menu-badges">
+            <span class="badge badge-vegan">🌱 Vegan</span>
+            <span class="badge badge-gf">GF</span>
+          </div>
+        </div>
+        <div class="menu-card-body">
+          <div class="menu-card-name" data-t="dish4_name">Magali Platter</div>
+          <div class="menu-card-desc" data-t="dish4_desc">4x falafel, 2x halloumi, 2x karfiol, hummus, baba ganoosh, salát, labaneh s olivovým olejem, pita, tahini.</div>
+          <div class="menu-card-footer">
+            <span class="menu-price">od 200 Kč</span>
+            <span class="menu-info" data-t="label_bestseller">Bestseller ✦</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-cat="vegan gf">
+        <div class="menu-card-header">
+          <span class="menu-emoji">🫘</span>
+          <div class="menu-badges">
+            <span class="badge badge-vegan">🌱 Vegan</span>
+            <span class="badge badge-gf">GF</span>
+          </div>
+        </div>
+        <div class="menu-card-body">
+          <div class="menu-card-name" data-t="dish5_name">Hummus</div>
+          <div class="menu-card-desc" data-t="dish5_desc">Domácí krémový hummus z cizrny s olivovým olejem, paprikou a tahini. Servírovaný s pitou nebo jako příloha.</div>
+          <div class="menu-card-footer">
+            <span class="menu-price">od 80 Kč</span>
+            <span class="menu-info" data-t="label_vegan_gf">Vegan · GF</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-cat="vegan gf">
+        <div class="menu-card-header">
+          <span class="menu-emoji">🍆</span>
+          <div class="menu-badges">
+            <span class="badge badge-vegan">🌱 Vegan</span>
+            <span class="badge badge-gf">GF</span>
+          </div>
+        </div>
+        <div class="menu-card-body">
+          <div class="menu-card-name" data-t="dish6_name">Baba Ganoosh</div>
+          <div class="menu-card-desc" data-t="dish6_desc">Pečený lilek rozmixovaný s tahini, česnekem a citronem. Hedvábná konzistence, kouřové aroma.</div>
+          <div class="menu-card-footer">
+            <span class="menu-price">od 80 Kč</span>
+            <span class="menu-info" data-t="label_vegan_gf">Vegan · GF</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-cat="vegan">
+        <div class="menu-card-header">
+          <span class="menu-emoji">🥦</span>
+          <div class="menu-badges">
+            <span class="badge badge-vegan">🌱 Vegan</span>
+          </div>
+        </div>
+        <div class="menu-card-body">
+          <div class="menu-card-name" data-t="dish7_name">Smaženný Karfiol</div>
+          <div class="menu-card-desc" data-t="dish7_desc">Křupavý smažený karfiol s tahini omáčkou. Dokonalá příloha nebo lehký snack.</div>
+          <div class="menu-card-footer">
+            <span class="menu-price">od 90 Kč</span>
+            <span class="menu-info" data-t="label_vegan">Vegan</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card" data-cat="vegan">
+        <div class="menu-card-header">
+          <span class="menu-emoji">🍯</span>
+          <div class="menu-badges">
+            <span class="badge badge-vegan">🌱 Vegan</span>
+          </div>
+        </div>
+        <div class="menu-card-body">
+          <div class="menu-card-name" data-t="dish8_name">Domácí Baklawa 🎁</div>
+          <div class="menu-card-desc" data-t="dish8_desc">Tradiční sladkost zdarma při objednávce speciální nabídky. Křupavé listové těsto s ořechy a medem.</div>
+          <div class="menu-card-footer">
+            <span class="menu-price">Dárek ✦</span>
+            <span class="menu-info" data-t="label_special">Speciální nabídka</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-divider"></div>
+    <div class="menu-drinks-title" data-t="drinks_title">🥤 Nápoje</div>
+    <div class="drink-items">
+      <div class="drink-chip" data-t="drink1">Granátové jablko Džus</div>
+      <div class="drink-chip" data-t="drink2">Limonáda</div>
+      <div class="drink-chip" data-t="drink3">Minerální voda</div>
+      <div class="drink-chip" data-t="drink4">Ayran</div>
+      <div class="drink-chip" data-t="drink5">Čaj</div>
+      <div class="drink-chip" data-t="drink6">Káva</div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section id="reviews">
+  <div class="container">
+    <div class="section-label" data-t="rev_label">Google Reviews</div>
+    <h2 class="section-title reveal" data-t="rev_title">Co říkají <em>hosté</em></h2>
+  </div>
+  <div class="reviews-track" id="reviewsTrack">
+    <div class="review-card">
+      <div class="review-quote">"</div>
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">Seriously some of the best food in Prague of any kind. The pita is so fluffy and well heated that it tastes bakery fresh. The falafel is near perfect.</div>
+      <div class="review-author">Michael B.</div>
+    </div>
+    <div class="review-card">
+      <div class="review-quote">"</div>
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">Came here as the last spot of our trip to Prague and it turned out to be the best food we've eaten there. I don't think I've ever left a plate this empty. Hugely recommend!</div>
+      <div class="review-author">no j.</div>
+    </div>
+    <div class="review-card">
+      <div class="review-quote">"</div>
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">Such a wonderful meal! Everything is made fresh. Very warm, crispy and tasty! Prices are very reasonable. Wouldn't expect such quality from this tiny kitchen!</div>
+      <div class="review-author">oongabragettey</div>
+    </div>
+    <div class="review-card">
+      <div class="review-quote">"</div>
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">Delicious and quality dishes. Very tender gyros, smooth hummus, buttery and well seasoned eggplant salad. Highly recommended. A true gem in Prague!</div>
+      <div class="review-author">Cristina D.</div>
+    </div>
+    <div class="review-card">
+      <div class="review-quote">"</div>
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">Quick, affordable, tasty lunch! I had the falafel plate — perfect portion for one. The meze plate was fantastic by its quality and its price.</div>
+      <div class="review-author">Toni C.</div>
+    </div>
+    <div class="review-card">
+      <div class="review-quote">"</div>
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">Wow. This place is incredible. The food was delicious, very good portions for the price and full of flavour. Can't recommend enough, if you're in Prague for the day check it out!</div>
+      <div class="review-author">Sam W.</div>
+    </div>
+    <!-- duplicate for loop -->
+    <div class="review-card">
+      <div class="review-quote">"</div>
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">Seriously some of the best food in Prague of any kind. The pita is so fluffy and well heated that it tastes bakery fresh. The falafel is near perfect.</div>
+      <div class="review-author">Michael B.</div>
+    </div>
+    <div class="review-card">
+      <div class="review-quote">"</div>
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">Came here as the last spot of our trip to Prague and it turned out to be the best food we've eaten there. I don't think I've ever left a plate this empty. Hugely recommend!</div>
+      <div class="review-author">no j.</div>
+    </div>
+    <div class="review-card">
+      <div class="review-quote">"</div>
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">Such a wonderful meal! Everything is made fresh. Very warm, crispy and tasty! Prices are very reasonable.</div>
+      <div class="review-author">oongabragettey</div>
+    </div>
+    <div class="review-card">
+      <div class="review-quote">"</div>
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">Delicious and quality dishes. Very tender gyros, smooth hummus, buttery and well seasoned eggplant salad. Highly recommended.</div>
+      <div class="review-author">Cristina D.</div>
+    </div>
+    <div class="review-card">
+      <div class="review-quote">"</div>
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">Quick, affordable, tasty lunch! I had the falafel plate — perfect portion for one.</div>
+      <div class="review-author">Toni C.</div>
+    </div>
+    <div class="review-card">
+      <div class="review-quote">"</div>
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">Wow. This place is incredible. Can't recommend enough, if you're in Prague for the day check it out!</div>
+      <div class="review-author">Sam W.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="section-label" data-t="about_label">O nás</div>
+    <div class="about-layout">
+      <div class="about-visual reveal">
+        <div class="about-card-main">🧆</div>
+        <div class="about-floating-card about-card-rating">
+          <div class="rating-val">4.9</div>
+          <div>
+            <div class="rating-stars">★★★★★</div>
+            <div class="rating-label" data-t="about_reviews">488+ recenzí · Google</div>
+          </div>
+        </div>
+        <div class="about-floating-card about-card-vegan">
+          <span class="vegan-icon">🌿</span>
+          <span class="vegan-label">100% Vegan</span>
+        </div>
+      </div>
+      <div class="about-text">
+        <h3 data-t="about_sub">Příběh chutí z Blízkého východu</h3>
+        <h2 class="section-title" style="margin-bottom:1.2rem" data-t="about_title">Rodinná <em>vášeň</em> pro jídlo</h2>
+        <p data-t="about_p1">Falafelova Bistro Dlouhá je útulná bistro restaurace v srdci Prahy, specialisující se na autentickou středomořskou a blízkovýchodní kuchyni. Majitel Khaled a jeho rodina vaří s vášní a láskou — každý den.</p>
+        <p data-t="about_p2">Naše tajná receptura falafelu, domácí hummus, kremový baba ganoosh a čerstvé pity — vše připravujeme na místě z těch nejkvalitnějších surovin. 100% vegan, 100% chutné.</p>
+        <div class="about-features">
+          <div class="about-feat">
+            <span class="feat-icon">🥑</span>
+            <span class="feat-text" data-t="feat1">Plně veganské menu — žádné kompromisy</span>
+          </div>
+          <div class="about-feat">
+            <span class="feat-icon">💳</span>
+            <span class="feat-text" data-t="feat2">Platba kartou • Rezervace • Rozvoz</span>
+          </div>
+          <div class="about-feat">
+            <span class="feat-icon">🌍</span>
+            <span class="feat-text" data-t="feat3">Mluvíme česky, anglicky, arabsky</span>
+          </div>
+          <div class="about-feat">
+            <span class="feat-icon">🅿️</span>
+            <span class="feat-text" data-t="feat4">Placené parkoviště v blízkosti</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="section-label" data-t="contact_label">Kontakt & Hodiny</div>
+    <h2 class="section-title reveal" data-t="contact_title">Navštivte <em>nás</em></h2>
+    <div class="contact-grid">
+      <div class="contact-card reveal">
+        <div class="contact-card-title">🕐 <span data-t="hours_title">Otevírací doba</span></div>
+        <div class="hours-list">
+          <div class="hours-row">
+            <span class="hours-day" data-t="h_mon">Pondělí</span>
+            <span class="hours-time">12:00 – 16:00</span>
+          </div>
+          <div class="hours-row">
+            <span class="hours-day" data-t="h_tue">Úterý</span>
+            <span class="hours-time">12:00 – 16:00</span>
+          </div>
+          <div class="hours-row">
+            <span class="hours-day" data-t="h_wed">Středa</span>
+            <span class="hours-time">12:00 – 16:00</span>
+          </div>
+          <div class="hours-row">
+            <span class="hours-day" data-t="h_thu">Čtvrtek</span>
+            <span class="hours-time">12:00 – 16:00</span>
+          </div>
+          <div class="hours-row">
+            <span class="hours-day" data-t="h_fri">Pátek</span>
+            <span class="hours-time">12:00 – 16:00</span>
+          </div>
+          <div class="hours-row">
+            <span class="hours-day" data-t="h_sat">Sobota</span>
+            <span class="hours-time">12:00 – 16:00</span>
+          </div>
+          <div class="hours-row" style="border-bottom:none">
+            <span class="hours-day hours-special" data-t="h_sun">Neděle ✦</span>
+            <span class="hours-time hours-special">8:00 – 16:00</span>
+          </div>
+        </div>
+      </div>
+      <div class="contact-card reveal reveal-delay-1">
+        <div class="contact-card-title">📬 <span data-t="contact_info_title">Kontaktní info</span></div>
+        <div class="contact-info">
+          <div class="contact-item">
+            <div class="c-icon">📍</div>
+            <div class="c-text">Hradební 727/1, Staré Město<br>110 00 Praha 1, Česká republika</div>
+          </div>
+          <div class="contact-item">
+            <div class="c-icon">📞</div>
+            <div class="c-text"><a href="tel:+420777092523">+420 777 092 523</a><br><a href="tel:+420731496696">+420 731 496 696</a></div>
+          </div>
+          <div class="contact-item">
+            <div class="c-icon">✉️</div>
+            <div class="c-text"><a href="mailto:info@falafelova.com">info@falafelova.com</a><br><a href="mailto:kk@falafelova.com">kk@falafelova.com</a></div>
+          </div>
+          <div class="contact-item">
+            <div class="c-icon">🚃</div>
+            <div class="c-text" data-t="tram_info">Tramvaj: zastávka Dlouhá třída (1 min chůze)</div>
+          </div>
+          <div class="contact-item">
+            <div class="c-icon">🛵</div>
+            <div class="c-text"><a href="https://wolt.com/en/cze/prague/restaurant/falafelova-hradebni" target="_blank">Objednat na Wolt ↗</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAP -->
+<div id="map-section">
+  <div class="map-wrapper">
+    <div class="map-overlay-top"></div>
+    <div class="map-info-box">
+      <div class="map-pin">📍</div>
+      <div class="map-addr">
+        Falafelova Bistro Dlouhá
+        <span>Hradební 727/1, Praha 1 · Staré Město</span>
+      </div>
+    </div>
+    <iframe id="gmap"
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2559.86!2d14.4248!3d50.0912!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b95da90611b11%3A0x1f076a48f0ce1232!2sFalafelova%20Bistro%20Dlouh%C3%A1!5e0!3m2!1scs!2scz!4v1"
+      allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+    </iframe>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Falafelova<em> ✦</em> Bistro</div>
+  <div class="footer-tagline" data-t="footer_tagline">100% Vegan · 100% Delicious · Praha</div>
+  <div class="footer-links">
+    <a href="#hero" data-t="footer_home">Domů</a>
+    <a href="#menu" data-t="nav_menu">Menu</a>
+    <a href="#contact" data-t="nav_contact">Kontakt</a>
+    <a href="https://falafelova.com" target="_blank">falafelova.com ↗</a>
+    <a href="https://www.instagram.com/falafelova_bistro_dlouha/" target="_blank">Instagram ↗</a>
+    <a href="https://wolt.com/en/cze/prague/restaurant/falafelova-hradebni" target="_blank">Wolt ↗</a>
+  </div>
+  <div class="footer-copy" data-t="footer_copy">© 2025 Falafelova Bistro Dlouhá · Hradební 727/1, Praha 1</div>
+</footer>
+
+<script>
+// ============================
+// TRANSLATIONS
+// ============================
+const T = {
+  cs: {
+    nav_adv: "Výhody", nav_menu: "Menu", nav_about: "O nás", nav_contact: "Kontakt", nav_order: "Objednat",
+    hero_badge: "100% Vegan · Středomořská kuchyně",
+    hero_line1: "Nejlepší", hero_line2: "Falafel", hero_line3: "v Praze · Hradební 727/1",
+    hero_desc: "Autentická středomořská kuchyně z čerstvých surovin.<br>Každé sousto — malá cesta na Blízký východ.",
+    hero_cta1: "Prohlédnout menu", hero_cta2: "Objednat na Wolt ↗",
+    scroll: "Scroll",
+    stat1: "Hodnocení Google", stat2: "Recenzí", stat3: "Vegan & Čerstvé", stat4: "Praha 1", stat5: "CZK na osobu",
+    adv_label: "Výhody", adv_title: "Proč si vybrat nás?", adv_sub: "Každý den vaříme s vášní, poctivostí a láskou k autentickým chutím Blízkého východu.",
+    adv1_title: "100% Vegan", adv1_desc: "Žádné maso, žádné mléčné výrobky — jen čisté, rostlinné ingredience té nejvyšší kvality. Bez kompromisů.", adv1_tag: "Plant-based",
+    adv2_title: "Čerstvě připravené", adv2_desc: "Falafel, hummus, baba ganoosh — vše připravujeme na místě, denně. Nikdy zmrazeno, nikdy z konzervy.", adv2_tag: "Fresh daily",
+    adv3_title: "Skvělá cena", adv3_desc: "Výjimečná kuchyně nemusí být drahá. Plnohodnotné jídlo za 100–200 Kč — bez kompromisu na kvalitě.", adv3_tag: "100–200 CZK",
+    adv4_title: "Ideální poloha", adv4_desc: "Kousek od Starého Města, zastávka tramvaje Dlouhá. Snadno dostupné, ale stranou turistického ruchu.", adv4_tag: "Staré Město",
+    adv5_title: "Autentické recepty", adv5_desc: "Tajná rodinná receptura falafelů. Unikátní omáčky a kombinace chutí, které jinde nenajdete.", adv5_tag: "Secret recipe",
+    adv6_title: "Rozvoz & Takeaway", adv6_desc: "Dostupné přes Wolt. Nebo si jednoduše vyzvedněte jídlo s sebou — rychle, přátelsky, bez čekání.", adv6_tag: "Wolt delivery",
+    menu_label: "Jídelní lístek", menu_title: "Náš Asortiment", menu_sub: "Autentické středomořské chutě — platter, pita, hummus, gyros a mnoho dalšího.",
+    filter_all: "Vše", filter_vegan: "🌱 Vegan", filter_meat: "🥙 Gyros / Maso", filter_gf: "GF Bez lepku",
+    dish1_name: "Falafel Platter (5 ks)", dish1_desc: "5 ks falafel, čerstvý pita chléb, hummus, baba ganoosh, salát, omáčka tahini. (Hranolky nejsou součástí.)",
+    dish2_name: "Falafel v Pitě", dish2_desc: "Čerstvá pita s falafel, salátem z okurky a rajčat, tahini omáčkou.",
+    dish3_name: "Gyros Platter", dish3_desc: "Kuřecí gyros, hummus, baba ganoosh, salát, volitelná omáčka, pita.",
+    dish4_name: "Magali Platter", dish4_desc: "4x falafel, 2x halloumi, 2x karfiol, hummus, baba ganoosh, salát, labaneh s olivovým olejem, pita, tahini.",
+    dish5_name: "Hummus", dish5_desc: "Domácí krémový hummus z cizrny s olivovým olejem, paprikou a tahini.",
+    dish6_name: "Baba Ganoosh", dish6_desc: "Pečený lilek rozmixovaný s tahini, česnekem a citronem. Hedvábná konzistence, kouřové aroma.",
+    dish7_name: "Smaženný Karfiol", dish7_desc: "Křupavý smažený karfiol s tahini omáčkou. Dokonalá příloha nebo lehký snack.",
+    dish8_name: "Domácí Baklawa 🎁", dish8_desc: "Tradiční sladkost zdarma při objednávce speciální nabídky.",
+    label_vegan_gf: "Vegan · GF", label_vegan: "Vegan", label_chicken: "Kuřecí", label_bestseller: "Bestseller ✦", label_special: "Speciální nabídka",
+    drinks_title: "🥤 Nápoje", drink1: "Granátové jablko Džus", drink2: "Limonáda", drink3: "Minerální voda", drink4: "Ayran", drink5: "Čaj", drink6: "Káva",
+    rev_label: "Google Reviews", rev_title: "Co říkají hosté",
+    about_label: "O nás", about_sub: "Příběh chutí z Blízkého východu", about_title: "Rodinná vášeň pro jídlo",
+    about_p1: "Falafelova Bistro Dlouhá je útulná bistro restaurace v srdci Prahy, specialisující se na autentickou středomořskou a blízkovýchodní kuchyni. Majitel Khaled a jeho rodina vaří s vášní a láskou — každý den.",
+    about_p2: "Naše tajná receptura falafelu, domácí hummus, kremový baba ganoosh a čerstvé pity — vše připravujeme na místě z těch nejkvalitnějších surovin. 100% vegan, 100% chutné.",
+    about_reviews: "488+ recenzí · Google",
+    feat1: "Plně veganské menu — žádné kompromisy", feat2: "Platba kartou • Rezervace • Rozvoz", feat3: "Mluvíme česky, anglicky, arabsky", feat4: "Placené parkoviště v blízkosti",
+    contact_label: "Kontakt & Hodiny", contact_title: "Navštivte nás",
+    hours_title: "Otevírací doba", h_mon: "Pondělí", h_tue: "Úterý", h_wed: "Středa", h_thu: "Čtvrtek", h_fri: "Pátek", h_sat: "Sobota", h_sun: "Neděle ✦",
+    contact_info_title: "Kontaktní info", tram_info: "Tramvaj: zastávka Dlouhá třída (1 min chůze)",
+    footer_tagline: "100% Vegan · 100% Delicious · Praha", footer_home: "Domů", footer_copy: "© 2025 Falafelova Bistro Dlouhá · Hradební 727/1, Praha 1"
+  },
+  en: {
+    nav_adv: "Advantages", nav_menu: "Menu", nav_about: "About", nav_contact: "Contact", nav_order: "Order Now",
+    hero_badge: "100% Vegan · Mediterranean Cuisine",
+    hero_line1: "The Best", hero_line2: "Falafel", hero_line3: "in Prague · Hradební 727/1",
+    hero_desc: "Authentic Mediterranean food from fresh ingredients.<br>Every bite — a little journey to the Middle East.",
+    hero_cta1: "See the Menu", hero_cta2: "Order on Wolt ↗",
+    scroll: "Scroll",
+    stat1: "Google Rating", stat2: "Reviews", stat3: "Vegan & Fresh", stat4: "Old Town Prague", stat5: "CZK per person",
+    adv_label: "Why Us", adv_title: "Why choose us?", adv_sub: "Every day we cook with passion, honesty and love for authentic Middle Eastern flavours.",
+    adv1_title: "100% Vegan", adv1_desc: "No meat, no dairy — only pure, plant-based ingredients of the highest quality. No compromises.", adv1_tag: "Plant-based",
+    adv2_title: "Freshly Made", adv2_desc: "Falafel, hummus, baba ganoosh — everything prepared on-site, daily. Never frozen, never from a can.", adv2_tag: "Fresh daily",
+    adv3_title: "Great Value", adv3_desc: "Exceptional cuisine doesn't have to be expensive. A full meal for 100–200 CZK — without compromising on quality.", adv3_tag: "100–200 CZK",
+    adv4_title: "Perfect Location", adv4_desc: "Steps from the Old Town, Dlouhá tram stop. Easy to reach, yet away from the tourist crowds.", adv4_tag: "Old Town",
+    adv5_title: "Authentic Recipes", adv5_desc: "A secret family falafel recipe. Unique sauces and flavour combinations you won't find anywhere else.", adv5_tag: "Secret recipe",
+    adv6_title: "Delivery & Takeaway", adv6_desc: "Available on Wolt. Or simply pick up your food to go — fast, friendly, no waiting.", adv6_tag: "Wolt delivery",
+    menu_label: "Menu", menu_title: "Our Assortment", menu_sub: "Authentic Mediterranean flavours — platters, pita, hummus, gyros and much more.",
+    filter_all: "All", filter_vegan: "🌱 Vegan", filter_meat: "🥙 Gyros / Meat", filter_gf: "GF Gluten-free",
+    dish1_name: "Falafel Platter (5 pcs)", dish1_desc: "5 pcs falafel, fresh pita bread, hummus, baba ganoosh, salad, tahini sauce. (Fries not included.)",
+    dish2_name: "Falafel in Pita", dish2_desc: "Fresh pita with falafel, cucumber & tomato salad, tahini sauce. Quick, filling and delicious.",
+    dish3_name: "Gyros Platter", dish3_desc: "Chicken gyros, hummus, baba ganoosh, salad, optional sauce, pita. (Fries not included.)",
+    dish4_name: "Magali Platter", dish4_desc: "4x falafel, 2x halloumi, 2x cauliflower, hummus, baba ganoosh, salad, labaneh with olive oil, pita, tahini.",
+    dish5_name: "Hummus", dish5_desc: "House-made creamy hummus with olive oil, paprika and tahini. Served with pita or as a side.",
+    dish6_name: "Baba Ganoosh", dish6_desc: "Roasted eggplant blended with tahini, garlic and lemon. Silky texture, smoky aroma.",
+    dish7_name: "Fried Cauliflower", dish7_desc: "Crispy fried cauliflower with tahini sauce. Perfect side dish or light snack.",
+    dish8_name: "Home-made Baklawa 🎁", dish8_desc: "Traditional sweet FREE with special offer orders. Crispy filo pastry with nuts and honey.",
+    label_vegan_gf: "Vegan · GF", label_vegan: "Vegan", label_chicken: "Chicken", label_bestseller: "Bestseller ✦", label_special: "Special offer",
+    drinks_title: "🥤 Drinks", drink1: "Pomegranate Juice", drink2: "Lemonade", drink3: "Mineral Water", drink4: "Ayran", drink5: "Tea", drink6: "Coffee",
+    rev_label: "Google Reviews", rev_title: "What our guests say",
+    about_label: "About Us", about_sub: "A story of Middle Eastern flavours", about_title: "A family passion for food",
+    about_p1: "Falafelova Bistro Dlouhá is a cosy bistro in the heart of Prague, specialising in authentic Mediterranean and Middle Eastern cuisine. Owner Khaled and his family cook with passion and love — every single day.",
+    about_p2: "Our secret falafel recipe, home-made hummus, creamy baba ganoosh and fresh pitas — all prepared on-site from the finest ingredients. 100% vegan, 100% delicious.",
+    about_reviews: "488+ reviews · Google",
+    feat1: "Fully vegan menu — no compromises", feat2: "Card payment • Reservations • Delivery", feat3: "We speak Czech, English, Arabic", feat4: "Paid parking nearby",
+    contact_label: "Contact & Hours", contact_title: "Visit Us",
+    hours_title: "Opening Hours", h_mon: "Monday", h_tue: "Tuesday", h_wed: "Wednesday", h_thu: "Thursday", h_fri: "Friday", h_sat: "Saturday", h_sun: "Sunday ✦",
+    contact_info_title: "Contact Info", tram_info: "Tram: Dlouhá třída stop (1 min walk)",
+    footer_tagline: "100% Vegan · 100% Delicious · Prague", footer_home: "Home", footer_copy: "© 2025 Falafelova Bistro Dlouhá · Hradební 727/1, Prague 1"
+  },
+  de: {
+    nav_adv: "Vorteile", nav_menu: "Speisekarte", nav_about: "Über uns", nav_contact: "Kontakt", nav_order: "Bestellen",
+    hero_badge: "100% Vegan · Mediterranische Küche",
+    hero_line1: "Das Beste", hero_line2: "Falafel", hero_line3: "in Prag · Hradební 727/1",
+    hero_desc: "Authentische Mittelmeerküche aus frischen Zutaten.<br>Jeder Bissen — eine kleine Reise in den Nahen Osten.",
+    hero_cta1: "Speisekarte ansehen", hero_cta2: "Bei Wolt bestellen ↗",
+    scroll: "Scrollen",
+    stat1: "Google-Bewertung", stat2: "Bewertungen", stat3: "Vegan & Frisch", stat4: "Altstadt Prag", stat5: "CZK pro Person",
+    adv_label: "Vorteile", adv_title: "Warum wir?", adv_sub: "Jeden Tag kochen wir mit Leidenschaft, Ehrlichkeit und Liebe zu authentischen Aromen des Nahen Ostens.",
+    adv1_title: "100% Vegan", adv1_desc: "Kein Fleisch, keine Milchprodukte — nur reine pflanzliche Zutaten höchster Qualität. Kein Kompromiss.", adv1_tag: "Plant-based",
+    adv2_title: "Frisch zubereitet", adv2_desc: "Falafel, Hummus, Baba Ganoosh — alles täglich vor Ort zubereitet. Niemals eingefroren, niemals aus der Dose.", adv2_tag: "Fresh daily",
+    adv3_title: "Toller Preis", adv3_desc: "Außergewöhnliche Küche muss nicht teuer sein. Vollwertige Mahlzeit für 100–200 CZK — ohne Qualitätskompromiss.", adv3_tag: "100–200 CZK",
+    adv4_title: "Ideale Lage", adv4_desc: "Gleich neben der Altstadt, Straßenbahnhaltestelle Dlouhá. Leicht erreichbar, aber abseits des Touristenstroms.", adv4_tag: "Altstadt",
+    adv5_title: "Authentische Rezepte", adv5_desc: "Geheimes Familienrezept für Falafel. Einzigartige Saucen und Geschmackskombinationen, die Sie nirgendwo sonst finden.", adv5_tag: "Geheimrezept",
+    adv6_title: "Lieferung & Takeaway", adv6_desc: "Verfügbar über Wolt. Oder holen Sie Ihr Essen einfach ab — schnell, freundlich, ohne Wartezeit.", adv6_tag: "Wolt Lieferung",
+    menu_label: "Speisekarte", menu_title: "Unser Sortiment", menu_sub: "Authentische mediterrane Aromen — Platter, Pita, Hummus, Gyros und vieles mehr.",
+    filter_all: "Alle", filter_vegan: "🌱 Vegan", filter_meat: "🥙 Gyros / Fleisch", filter_gf: "GF Glutenfrei",
+    dish1_name: "Falafel Platter (5 Stk.)", dish1_desc: "5 Stk. Falafel, frisches Pitabrot, Hummus, Baba Ganoosh, Salat, Tahini-Sauce. (Pommes nicht inbegriffen.)",
+    dish2_name: "Falafel in Pita", dish2_desc: "Frische Pita mit Falafel, Gurken-Tomaten-Salat, Tahini-Sauce.",
+    dish3_name: "Gyros Platter", dish3_desc: "Hähnchengyros, Hummus, Baba Ganoosh, Salat, wählbare Sauce, Pita.",
+    dish4_name: "Magali Platter", dish4_desc: "4x Falafel, 2x Halloumi, 2x Blumenkohl, Hummus, Baba Ganoosh, Salat, Labaneh mit Olivenöl, Pita, Tahini.",
+    dish5_name: "Hummus", dish5_desc: "Hausgemachter cremiger Hummus mit Olivenöl, Paprika und Tahini.",
+    dish6_name: "Baba Ganoosh", dish6_desc: "Geröstete Aubergine mit Tahini, Knoblauch und Zitrone. Seidige Textur, rauchiges Aroma.",
+    dish7_name: "Gebratener Blumenkohl", dish7_desc: "Knuspriger gebratener Blumenkohl mit Tahini-Sauce.",
+    dish8_name: "Hausgemachte Baklawa 🎁", dish8_desc: "Traditionelle Süßigkeit GRATIS bei Bestellung des Sonderangebots.",
+    label_vegan_gf: "Vegan · GF", label_vegan: "Vegan", label_chicken: "Hähnchen", label_bestseller: "Bestseller ✦", label_special: "Sonderangebot",
+    drinks_title: "🥤 Getränke", drink1: "Granatapfelsaft", drink2: "Limonade", drink3: "Mineralwasser", drink4: "Ayran", drink5: "Tee", drink6: "Kaffee",
+    rev_label: "Google Bewertungen", rev_title: "Was unsere Gäste sagen",
+    about_label: "Über uns", about_sub: "Geschichte der Aromen aus dem Nahen Osten", about_title: "Familiäre Leidenschaft für Essen",
+    about_p1: "Falafelova Bistro Dlouhá ist ein gemütliches Bistro im Herzen von Prag, spezialisiert auf authentische mediterrane und nahöstliche Küche. Inhaber Khaled und seine Familie kochen täglich mit Leidenschaft und Liebe.",
+    about_p2: "Unser geheimes Falafelrezept, hausgemachter Hummus, cremiger Baba Ganoosh und frische Pitas — alles vor Ort aus feinsten Zutaten zubereitet. 100% vegan, 100% köstlich.",
+    about_reviews: "488+ Bewertungen · Google",
+    feat1: "Vollständig veganes Menü — keine Kompromisse", feat2: "Kartenzahlung • Reservierung • Lieferung", feat3: "Wir sprechen Tschechisch, Englisch, Arabisch", feat4: "Kostenpflichtiger Parkplatz in der Nähe",
+    contact_label: "Kontakt & Öffnungszeiten", contact_title: "Besuchen Sie uns",
+    hours_title: "Öffnungszeiten", h_mon: "Montag", h_tue: "Dienstag", h_wed: "Mittwoch", h_thu: "Donnerstag", h_fri: "Freitag", h_sat: "Samstag", h_sun: "Sonntag ✦",
+    contact_info_title: "Kontaktinformationen", tram_info: "Straßenbahn: Haltestelle Dlouhá třída (1 Min. Fußweg)",
+    footer_tagline: "100% Vegan · 100% Köstlich · Prag", footer_home: "Startseite", footer_copy: "© 2025 Falafelova Bistro Dlouhá · Hradební 727/1, Prag 1"
+  },
+  ru: {
+    nav_adv: "Преимущества", nav_menu: "Меню", nav_about: "О нас", nav_contact: "Контакты", nav_order: "Заказать",
+    hero_badge: "100% Веган · Средиземноморская кухня",
+    hero_line1: "Лучший", hero_line2: "Фалафель", hero_line3: "в Праге · Hradební 727/1",
+    hero_desc: "Аутентичная средиземноморская кухня из свежих ингредиентов.<br>Каждый кусочек — маленькое путешествие на Ближний Восток.",
+    hero_cta1: "Посмотреть меню", hero_cta2: "Заказать на Wolt ↗",
+    scroll: "Прокрутить",
+    stat1: "Рейтинг Google", stat2: "Отзывов", stat3: "Веган & Свежее", stat4: "Старый Город Прага", stat5: "крон на человека",
+    adv_label: "Преимущества", adv_title: "Почему выбирают нас?", adv_sub: "Каждый день мы готовим с страстью, честностью и любовью к аутентичным вкусам Ближнего Востока.",
+    adv1_title: "100% Веган", adv1_desc: "Без мяса, без молочных продуктов — только чистые растительные ингредиенты наивысшего качества. Без компромиссов.", adv1_tag: "Plant-based",
+    adv2_title: "Свежеприготовленное", adv2_desc: "Фалафель, хумус, баба-гануш — всё готовим на месте, каждый день. Никогда не замороженное, никогда из банки.", adv2_tag: "Fresh daily",
+    adv3_title: "Отличная цена", adv3_desc: "Исключительная кухня не должна быть дорогой. Полноценный обед за 100–200 крон — без компромисса с качеством.", adv3_tag: "100–200 CZK",
+    adv4_title: "Идеальное расположение", adv4_desc: "Рядом со Старым Городом, остановка трамвая Dlouhá. Легко добраться, но в стороне от туристической суеты.", adv4_tag: "Старый Город",
+    adv5_title: "Аутентичные рецепты", adv5_desc: "Секретный семейный рецепт фалафеля. Уникальные соусы и вкусовые комбинации, которых вы не найдёте нигде.", adv5_tag: "Секретный рецепт",
+    adv6_title: "Доставка и Самовывоз", adv6_desc: "Доступно через Wolt. Или просто заберите еду с собой — быстро, по-дружески, без ожидания.", adv6_tag: "Wolt доставка",
+    menu_label: "Меню", menu_title: "Наш Ассортимент", menu_sub: "Аутентичные средиземноморские вкусы — платтеры, пита, хумус, гирос и многое другое.",
+    filter_all: "Все", filter_vegan: "🌱 Веган", filter_meat: "🥙 Гирос / Мясо", filter_gf: "GF Без глютена",
+    dish1_name: "Платтер Фалафель (5 шт.)", dish1_desc: "5 шт. фалафель, свежая пита, хумус, баба-гануш, салат, соус тахини. (Картофель не включён.)",
+    dish2_name: "Фалафель в Пите", dish2_desc: "Свежая пита с фалафелем, салатом из огурца и томата, соусом тахини.",
+    dish3_name: "Гирос Платтер", dish3_desc: "Куриный гирос, хумус, баба-гануш, салат, соус на выбор, пита.",
+    dish4_name: "Платтер Магали", dish4_desc: "4x фалафель, 2x халлуми, 2x цветная капуста, хумус, баба-гануш, салат, лабане с оливковым маслом, пита, тахини.",
+    dish5_name: "Хумус", dish5_desc: "Домашний сливочный хумус с оливковым маслом, паприкой и тахини.",
+    dish6_name: "Баба-Гануш", dish6_desc: "Запечённый баклажан с тахини, чесноком и лимоном. Шёлковая текстура, дымный аромат.",
+    dish7_name: "Жареная Цветная Капуста", dish7_desc: "Хрустящая жареная цветная капуста с соусом тахини.",
+    dish8_name: "Домашняя Баклава 🎁", dish8_desc: "Традиционная сладость БЕСПЛАТНО при заказе специального предложения.",
+    label_vegan_gf: "Веган · GF", label_vegan: "Веган", label_chicken: "Курица", label_bestseller: "Бестселлер ✦", label_special: "Спец. предложение",
+    drinks_title: "🥤 Напитки", drink1: "Сок из граната", drink2: "Лимонад", drink3: "Минеральная вода", drink4: "Айран", drink5: "Чай", drink6: "Кофе",
+    rev_label: "Отзывы Google", rev_title: "Что говорят гости",
+    about_label: "О нас", about_sub: "История вкусов Ближнего Востока", about_title: "Семейная страсть к еде",
+    about_p1: "Falafelova Bistro Dlouhá — уютный бистро-ресторан в сердце Праги, специализирующийся на аутентичной средиземноморской и ближневосточной кухне. Владелец Халед и его семья готовят с душой и любовью — каждый день.",
+    about_p2: "Наш секретный рецепт фалафеля, домашний хумус, сливочный баба-гануш и свежие питы — всё готовим на месте из лучших ингредиентов. 100% веган, 100% вкусно.",
+    about_reviews: "488+ отзывов · Google",
+    feat1: "Полностью веганское меню — без компромиссов", feat2: "Оплата картой • Резервация • Доставка", feat3: "Говорим по-чешски, по-английски, по-арабски", feat4: "Платная парковка рядом",
+    contact_label: "Контакты и Часы", contact_title: "Посетите нас",
+    hours_title: "Часы работы", h_mon: "Понедельник", h_tue: "Вторник", h_wed: "Среда", h_thu: "Четверг", h_fri: "Пятница", h_sat: "Суббота", h_sun: "Воскресенье ✦",
+    contact_info_title: "Контактная информация", tram_info: "Трамвай: остановка Dlouhá třída (1 мин. пешком)",
+    footer_tagline: "100% Веган · 100% Вкусно · Прага", footer_home: "Главная", footer_copy: "© 2025 Falafelova Bistro Dlouhá · Hradební 727/1, Прага 1"
+  }
+};
+
+let currentLang = 'cs';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.lang-btn').forEach(b => { if(b.textContent.toLowerCase().includes(lang === 'cs' ? 'cz' : lang)) b.classList.add('active'); });
+  
+  const dict = T[lang];
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const key = el.getAttribute('data-t');
+    if (dict[key] !== undefined) el.innerHTML = dict[key];
+  });
+  document.documentElement.lang = lang;
+}
+
+// ============================
+// LOADER
+// ============================
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+    // trigger scroll reveals
+    checkReveals();
+  }, 3200);
+});
+
+// ============================
+// CURSOR
+// ============================
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+
+function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) *.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button, .adv-card, .menu-card, .review-card, .drink-chip').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '20px'; cursor.style.height = '20px';
+    ring.style.width = '60px'; ring.style.height = '60px';
+    ring.style.borderColor = 'var(--terracotta)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '12px'; cursor.style.height = '12px';
+    ring.style.width = '40px'; ring.style.height = '40px';
+    ring.style.borderColor = 'var(--gold)';
+  });
+});
+
+// ============================
+// NAV SCROLL
+// ============================
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('nav');
+  if (window.scrollY > 60) nav.classList.add('scrolled');
+  else nav.classList.remove('scrolled');
+  checkReveals();
+});
+
+// ============================
+// SCROLL REVEAL
+// ============================
+function checkReveals() {
+  document.querySelectorAll('.reveal, .adv-card, .menu-card').forEach((el, i) => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.88) {
+      el.classList.add('visible');
+    }
+  });
+}
+
+// ============================
+// MOBILE MENU
+// ============================
+function toggleMenu() {
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+function closeMenu() {
+  document.getElementById('mobileMenu').classList.remove('open');
+}
+
+// ============================
+// CARD HOVER 3D
+// ============================
+document.querySelectorAll('.adv-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    card.style.setProperty('--mx', x + '%');
+    card.style.setProperty('--my', y + '%');
+  });
+});
+
+// ============================
+// MENU FILTER
+// ============================
+function filterMenu(cat) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+
+  const cards = document.querySelectorAll('.menu-card');
+  cards.forEach((card, i) => {
+    const cardCat = card.getAttribute('data-cat') || '';
+    const show = cat === 'all' || cardCat.includes(cat);
+    card.style.display = show ? '' : 'none';
+    if (show) {
+      card.style.transitionDelay = (i * 0.05) + 's';
+      setTimeout(() => card.classList.add('visible'), 50);
+    }
+  });
+}
+
+// ============================
+// INITIAL CHECKS
+// ============================
+setTimeout(checkReveals, 500);
+
+// Duplicate stats ticker for infinite scroll
+const track = document.getElementById('statsTrack');
+// already duplicated in HTML
+
+// Set initial lang
+setLang('cs');
+</script>
+</body>
+</html>
